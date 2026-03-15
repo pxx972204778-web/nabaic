@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纳百双惠2026 · 智能推荐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f1f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 720px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.2);
+            padding: 32px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1e2b3c;
+            letter-spacing: -0.3px;
+        }
+        .badge {
+            background: #1e2b3c;
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .sub {
+            color: #4b5e77;
+            font-size: 15px;
+            margin-bottom: 24px;
+            padding-left: 12px;
+            border-left: 3px solid #2f6e4a;
+        }
+        .input-area {
+            margin-bottom: 24px;
+        }
+        .input-area label {
+            font-weight: 600;
+            color: #1e2b3c;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .input-area input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #dce3ec;
+            border-radius: 60px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e2b3c;
+            outline: none;
+            background: white;
+        }
+        .input-area input:focus {
+            border-color: #1e2b3c;
+        }
+        .warning {
+            color: #b6492a;
+            font-size: 14px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        .section-title {
+            font-weight: 600;
+            color: #1e2b3c;
+            margin: 24px 0 12px;
+            font-size: 18px;
+        }
+        .plan-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .plan-card {
+            flex: 1 1 180px;
+            background: #f7f9fc;
+            border-radius: 24px;
+            padding: 20px 12px;
+            text-align: center;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.1s;
+            opacity: 0.8;
+            display: flex;
+            flex-direction: column;
+        }
+        .plan-card.available {
+            opacity: 1;
+            cursor: pointer;
+        }
+        .plan-card.available:hover {
+            background: #edf2f9;
+        }
+        .plan-card.selected {
+            border-color: #1e2b3c;
+            background: #edf2f9;
+        }
+        .plan-card.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #f0f2f5;
+        }
+        .plan-deposit {
+            font-size: 32px;      /* 最大 */
+            font-weight: 700;
+            color: #1e2b3c;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        .plan-deposit small {
+            font-size: 18px;       /* 相对缩小但保持比例 */
+            font-weight: 400;
+            color: #6f7d95;
+        }
+        .plus-sign {
+            font-size: 26px;        /* 略小于预存款，但大于描述？可调节 */
+            font-weight: 300;
+            color: #2f6e4a;
+            line-height: 1;
+            margin: 4px 0 8px 0;
+            opacity: 0.9;
+        }
+        .plan-desc {
+            font-size: 20px;        /* 第二层级 */
+            font-weight: 500;
+            color: #1e2b3c;
+            margin: 0 0 16px 0;
+            line-height: 1.4;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .plan-gift-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 4px;
+        }
+        .plan-gift {
+            font-size: 20px;        /* 与比例相等，略小于描述 */
+            font-weight: 600;
+            color: #2f6e4a;
+        }
+        .plan-percent {
+            background: #e2efe2;
+            color: #2f6e4a;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 18px;        /* 与赠送金额基本一致 */
+            display: inline-block;
+        }
+
+        .rebate-bands {
+            background: #f7f9fc;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .rebate-bands .label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1e2b3c;
+        }
+        .band-list {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .band-item {
+            flex: 1;
+            min-width: 90px;
+            background: white;
+            border-radius: 18px;
+            padding: 12px 6px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .band-threshold {
+            font-weight: 700;
+            color: #1e2b3c;
+        }
+        .band-rate {
+            font-size: 24px;
+            font-weight: 700;
+            color: #b6492a;
+            margin: 4px 0 0;
+        }
+
+        .results {
+            background: #f7f9fc;
+            border-radius: 28px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dce3ec;
+            font-size: 16px;
+        }
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        .result-value {
+            font-weight: 700;
+            color: #1e2b3c;
+            font-size: 18px;
+        }
+        .total-gift {
+            background: #1e2b3c;
+            color: white;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin: 16px 0 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .total-gift span:first-child {
+            font-weight: 500;
+            font-size: 18px;
+        }
+        .total-gift span:last-child {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffd966;
+        }
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0 10px;
+        }
+        .badge-item {
+            background: #edf2f9;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            color: #1e2b3c;
+            font-weight: 500;
+        }
+        .recommend-box {
+            background: #eef3f9;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #2f6e4a;
+        }
+        .recommend-title {
+            font-weight: 700;
+            color: #1e2b3c;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        .recommend-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .recommend-detail .item {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 18px;
+            flex: 1;
+            min-width: 140px;
+        }
+        .recommend-detail .item .label {
+            font-size: 14px;
+            color: #4b5e77;
+            margin-bottom: 4px;
+        }
+        .recommend-detail .item .number {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1e2b3c;
+        }
+        .highlight {
+            color: #2f6e4a;
+        }
+        .footnote {
+            color: #6f7d95;
+            font-size: 13px;
+            margin-top: 16px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- 头部 -->
+    <div class="header">
+        <h1>纳百·双惠2026</h1>
+        <span class="badge">预存款计入任务</span>
+    </div>
+    <div class="sub">✓ 存多少送多少 · 达标再返 · 赠品可选批号产品</div>
+
+    <!-- 总采购金额输入 -->
+    <div class="input-area">
+        <label>总采购金额 (元) <span style="font-weight:400; color:#4b5e77;">含预存款，自动计算</span></label>
+        <input type="number" v-model.number="totalInput" placeholder="例如 30000" min="0" step="1000">
+        <div v-if="totalInput < 5000 && totalInput > 0" class="warning">
+            ⚠️ 采购总额需≥5000元才能参与预存款活动
+        </div>
+        <div v-if="selectedDeposit && selectedDeposit > totalInput" class="warning">
+            ⚠️ 预存款不能大于采购总额，已自动取消选择
+        </div>
+    </div>
+
+    <!-- 预存款三档（层级优化） -->
+    <div class="section-title">① 选择预存款</div>
+    <div class="plan-row">
+        <div v-for="plan in deposits" :key="plan.value"
+             class="plan-card"
+             :class="{
+                 available: plan.value <= totalInput,
+                 disabled: plan.value > totalInput,
+                 selected: selectedDeposit === plan.value
+             }"
+             @click="selectDeposit(plan.value)"
+        >
+            <div class="plan-deposit">{{ plan.value.toLocaleString() }} <small>元</small></div>
+            <div class="plus-sign">+</div>
+            <div class="plan-desc">{{ plan.desc }}</div>
+            <div class="plan-gift-row">
+                <div class="plan-gift">={{ plan.gift }}元</div>
+                <div class="plan-percent">{{ ((plan.gift/plan.value)*100).toFixed(1) }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 年度返点阶梯 -->
+    <div class="rebate-bands">
+        <div class="label">② 年度返点 (预存款已计入)</div>
+        <div class="band-list">
+            <div class="band-item"><span class="band-threshold">≥1万</span><div class="band-rate">6%</div></div>
+            <div class="band-item"><span class="band-threshold">≥2万</span><div class="band-rate">8%</div></div>
+            <div class="band-item"><span class="band-threshold">≥3万</span><div class="band-rate">12%</div></div>
+        </div>
+    </div>
+
+    <!-- 实时结果 -->
+    <div class="results" v-if="totalInput >= 0">
+        <div class="result-row">
+            <span>总采购金额</span>
+            <span class="result-value">{{ totalInput }} 元</span>
+        </div>
+        <div class="result-row">
+            <span>年度返点比例</span>
+            <span class="result-value">{{ annualRate }}%</span>
+        </div>
+        <div class="result-row">
+            <span>年任务平均价格下可到手生化盒数</span>
+            <span class="result-value">{{ bioBoxes }} 盒</span>
+        </div>
+        <div class="result-row">
+            <span>预存款赠货价值</span>
+            <span class="result-value">{{ selectedGift }} 元</span>
+        </div>
+        <div class="result-row">
+            <span>年度返点赠货价值</span>
+            <span class="result-value">{{ annualAmount }} 元</span>
+        </div>
+        <div class="result-row">
+            <span>返点赠货合计价值</span>
+            <span class="result-value">{{ totalGift }} 元</span>
+        </div>
+        <div class="total-gift">
+            <span>🎁 总赠送价值</span>
+            <span>{{ totalGift }} 元</span>
+        </div>
+        <div class="result-row">
+            <span>总赠送比例</span>
+            <span class="result-value">{{ totalPercent }}%</span>
+        </div>
+    </div>
+
+    <!-- 批号产品标签 -->
+    <div class="badge-container">
+        <span class="badge-item">✅ 犬细小抗体 (批号)</span>
+        <span class="badge-item">✅ 犬瘟热抗体 (批号)</span>
+        <span class="badge-item">✅ 猫瘟抗体 (批号)</span>
+        <span class="badge-item">✅ 猫瘟抗原 (批号)</span>
+    </div>
+
+    <!-- 智能推荐 -->
+    <div class="recommend-box" v-if="bestDeposit">
+        <div class="recommend-title">📌 根据 {{ totalInput }} 元，为您推荐</div>
+        <div class="recommend-detail">
+            <div class="item">
+                <div class="label">最佳预存款</div>
+                <div class="number">{{ bestDeposit }} 元</div>
+            </div>
+            <div class="item">
+                <div class="label">可获总赠送</div>
+                <div class="number highlight">{{ bestTotalGift }} 元</div>
+            </div>
+            <div class="item">
+                <div class="label">总赠送比例</div>
+                <div class="number">{{ bestPercent }}%</div>
+            </div>
+        </div>
+        <div style="margin-top:14px; font-size:15px; color:#1e2b3c;">
+            ⚡ 选此档位，您将获得最高返点总额。
+        </div>
+    </div>
+    <div class="recommend-box" v-else-if="totalInput >= 5000" style="border-left-color: #b6492a;">
+        <div style="font-weight:600;">🔘 暂无推荐（所有预存款档位均可行，但需您手动选择）</div>
+    </div>
+    <div class="recommend-box" v-else-if="totalInput > 0 && totalInput < 5000" style="border-left-color: #b6492a;">
+        <div style="font-weight:600;">🔜 采购总额达 5,000 元即可选择预存款</div>
+    </div>
+
+    <!-- 赠送条件说明 -->
+    <div style="background: #f2f5f9; border-radius: 20px; padding: 16px; margin-top: 20px; font-size: 14px; color: #1e2b3c;">
+        <p><strong>🎁 预存款赠送条件：</strong> 5000元档送4盒抗体+1盒SAA+1盒CRP（价值550元）；15000元档送1140元抗体试剂+1000元其他试剂（价值2140元）；25000元档送3040元抗体试剂+2000元其他试剂（价值5040元）。</p>
+        <p><strong>🎁 年度返点赠送条件：</strong> 所有荧光产品及生化产品均可选。</p>
+    </div>
+
+    <!-- 底部说明 -->
+    <div class="footnote">
+        *生化盒数按均价476元/盒估算 · 赠品可选批号产品，合规出报告
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            totalInput: 30000,   // 默认总金额
+            selectedDeposit: null, // 当前选中的预存款金额
+            deposits: [
+                { value: 5000, gift: 550, desc: '4盒抗体+1盒SAA+1盒CRP' },
+                { value: 15000, gift: 2140, desc: '1140元抗体+1000元其他' },
+                { value: 25000, gift: 5040, desc: '3040元抗体+2000元其他' }
+            ]
+        },
+        computed: {
+            // 当前选中的预存款对应的即送金额
+            selectedGift() {
+                if (!this.selectedDeposit) return 0;
+                const plan = this.deposits.find(p => p.value === this.selectedDeposit);
+                return plan ? plan.gift : 0;
+            },
+            // 年度返点率 (小数)
+            annualRateDecimal() {
+                if (this.totalInput >= 30000) return 0.12;
+                if (this.totalInput >= 20000) return 0.08;
+                if (this.totalInput >= 10000) return 0.06;
+                return 0;
+            },
+            // 年度返点率（百分比显示）
+            annualRate() {
+                return (this.annualRateDecimal * 100).toFixed(0);
+            },
+            // 年度返点金额
+            annualAmount() {
+                return Math.round(this.totalInput * this.annualRateDecimal);
+            },
+            // 总赠送金额
+            totalGift() {
+                return this.selectedGift + this.annualAmount;
+            },
+            // 总赠送比例
+            totalPercent() {
+                if (!this.totalInput) return '0.0';
+                return ((this.totalGift / this.totalInput) * 100).toFixed(1);
+            },
+            // 生化盒数 (按476元/盒)
+            bioBoxes() {
+                return (this.totalInput / 476).toFixed(1);
+            },
+            // 智能推荐：计算哪个预存款档位使总赠送最大
+            bestDeposit() {
+                if (this.totalInput < 5000) return null;
+                let best = null;
+                let maxGift = -1;
+                for (let plan of this.deposits) {
+                    if (plan.value <= this.totalInput) {
+                        const total = plan.gift + this.annualAmount;
+                        if (total > maxGift) {
+                            maxGift = total;
+                            best = plan.value;
+                        }
+                    }
+                }
+                return best;
+            },
+            bestTotalGift() {
+                if (!this.bestDeposit) return 0;
+                const plan = this.deposits.find(p => p.value === this.bestDeposit);
+                return (plan.gift + this.annualAmount).toFixed(0);
+            },
+            bestPercent() {
+                if (!this.bestDeposit || !this.totalInput) return '0.0';
+                const total = parseFloat(this.bestTotalGift);
+                return ((total / this.totalInput) * 100).toFixed(1);
+            }
+        },
+        watch: {
+            // 当总金额变化时，检查选中的预存款是否仍有效
+            totalInput(newVal) {
+                if (this.selectedDeposit && this.selectedDeposit > newVal) {
+                    this.selectedDeposit = null;
+                }
+            }
+        },
+        methods: {
+            selectDeposit(value) {
+                // 只有预存款 <= 总金额时才允许选中
+                if (value <= this.totalInput) {
+                    this.selectedDeposit = value;
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
